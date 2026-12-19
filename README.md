@@ -2,7 +2,7 @@
 
 L'application promue par [promote-lab](https://github.com/naqa92-portfolio-projects/promote-lab) : une page qui affiche sa version, son environnement, son digest et les notes de sa base.
 
-La CI construit l'image **une seule fois**, refuse de la publier si Grype y trouve une CVE haute ou critique corrigeable, la signe avec cosign, puis propose sa version en intégration dans `promote-lab`. Les migrations du même commit partent avec elle. La CI ne va pas plus loin : staging et la prod se décident là-bas.
+La CI construit l'image **une seule fois**, refuse de la publier si Grype y trouve une CVE haute ou critique corrigeable, la signe avec cosign, puis propose sa version en staging dans `promote-lab`. Les migrations du même commit partent avec elle. La CI ne va pas plus loin : la prod se décide là-bas.
 
 Une PR qui porte le label `preview` reçoit son propre environnement, supprimé à sa fermeture avec ses images.
 
