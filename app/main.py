@@ -19,7 +19,7 @@ PAGE = """<!doctype html>
   p {{ font-size: 1.5rem; margin: .5rem; }}
   code {{ font-size: 1.1rem; opacity: .85; }}
 </style>
-<p>{environment}</p>
+<p>Bonjour depuis {environment}</p>
 <h1>{version}</h1>
 <code>{digest}</code>
 </html>
