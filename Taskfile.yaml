@@ -19,7 +19,13 @@ tasks:
         sh: curl -fsS https://raw.githubusercontent.com/naqa92-portfolio-projects/promote-lab/main/releases/prod.yaml | sed -n 's/^digest. //p'
     cmds:
       - defer: docker compose -p promote-lab-app-compat down --volumes
-      - APP_IMAGE={{.IMAGE}}@{{.DIGEST}} docker compose -p promote-lab-app-compat -f compose.yaml -f compose.compat.yaml up --quiet-pull --wait app
+      - |
+        export APP_IMAGE={{.IMAGE}}@{{.DIGEST}}
+        compose() { docker compose -p promote-lab-app-compat -f compose.yaml -f compose.compat.yaml "$@"; }
+        compose up --quiet-pull --wait app && exit 0
+        compose logs --no-log-prefix --tail 5 app
+        echo "L'image de la prod ne marche pas avec les migrations de ce commit." >&2
+        exit 1
 
   hash:
     desc: Met à jour la somme de contrôle des migrations, après en avoir ajouté une
