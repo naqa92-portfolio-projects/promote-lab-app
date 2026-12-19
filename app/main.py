@@ -45,7 +45,7 @@ def hue(version):
 
 def read_notes(url):
     with psycopg.connect(url, connect_timeout=2) as connection:
-        return [text for (text,) in connection.execute("SELECT text FROM notes ORDER BY id")]
+        return [text for (text,) in connection.execute("SELECT body FROM notes ORDER BY id")]
 
 
 def render(info, notes):

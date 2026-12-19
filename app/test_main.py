@@ -14,7 +14,7 @@ def write_notes(*texts):
     with psycopg.connect(DATABASE_URL) as connection:
         connection.execute("TRUNCATE notes")
         for text in texts:
-            connection.execute("INSERT INTO notes (text) VALUES (%s)", [text])
+            connection.execute("INSERT INTO notes (body) VALUES (%s)", [text])
 
 
 class RespondTest(unittest.TestCase):
