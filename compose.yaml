@@ -1,13 +1,39 @@
 services:
+  db:
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    healthcheck:
+      # Par TCP : pendant son initialisation, PostgreSQL n'écoute que sur son socket.
+      test: [CMD, pg_isready, -h, localhost, -U, app]
+      interval: 1s
+      retries: 30
+
+  migrate:
+    image: arigaio/atlas:1.4.6-community-alpine@sha256:0e5241f01bef6deff5ac3cdb7c698100e8d0086213c22defa56d214ebf8d41cc
+    command: [migrate, apply, --dir, "file:///sql", --url, &url "postgres://app:app@db:5432/app?sslmode=disable"]
+    volumes: ["./migrations/sql:/sql:ro"]
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     build: app
     init: true # sans lui, Python ignore la demande d'arrêt et chaque redémarrage attend
+    environment:
+      DATABASE_URL: *url
     ports: ["127.0.0.1:8080:8080"]
     # Le dossier, pas le fichier : beaucoup d'éditeurs remplacent un fichier au lieu de l'écrire.
     volumes: ["./app:/app:ro"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     develop:
       watch:
         - path: app/main.py
           action: restart
         - path: app/Dockerfile
+          action: rebuild
+        - path: app/uv.lock
           action: rebuild

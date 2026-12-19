@@ -1,0 +1,11 @@
+# L'image de la prod, telle quelle : ni code ni image de ce dépôt. Elle est saine si sa page répond.
+services:
+  app:
+    build: !reset null
+    image: ${APP_IMAGE}
+    ports: !reset []
+    volumes: !reset []
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as r; r.urlopen('http://localhost:8080/')"]
+      interval: 1s
+      retries: 15

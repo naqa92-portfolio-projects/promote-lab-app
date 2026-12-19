@@ -1,0 +1,4 @@
+apiVersion: v2
+name: migrations
+description: Les fichiers de sql/ pour Atlas Operator, livrés avec l'image de l'application
+version: 0.0.0

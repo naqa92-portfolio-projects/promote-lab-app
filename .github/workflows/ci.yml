@@ -50,6 +50,9 @@ jobs:
           devbox run -q -- zizmor --offline .
           devbox run -q -- task test
 
+      - name: The production image still works on the new schema
+        run: devbox run -q -- task compat
+
       - name: Build and scan
         env:
           HEAD: ${{ github.event.pull_request.head.sha }}
@@ -144,12 +147,13 @@ jobs:
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
   # La deploy key n'ouvre que promote-lab, où main lui est fermée : elle propose une version, en PR.
-  deploy-dev:
+  deploy-integration:
     if: ${{ !inputs.untested }}
     needs: publish
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -163,13 +167,19 @@ jobs:
           devbox-version: 0.23.0
           enable-cache: true
 
-      - name: Write the new version in dev
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: app
+          persist-credentials: false
+
+      - name: Write the new version and its migrations in integration
         env:
           DIGEST: ${{ needs.publish.outputs.digest }}
         run: |
-          devbox run -q -- ./scripts/release.sh dev "$VERSION" "$DIGEST"
+          devbox run -q -- helm template migrations app/migrations > deploy/integration/migrations.yaml
+          devbox run -q -- ./scripts/release.sh integration "$VERSION" "$DIGEST"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add releases deploy
-          git commit --quiet -m "dev: $VERSION"
-          git push --force origin HEAD:refs/heads/promote/dev
+          git commit --quiet -m "integration: $VERSION"
+          git push --force origin HEAD:refs/heads/promote/integration
