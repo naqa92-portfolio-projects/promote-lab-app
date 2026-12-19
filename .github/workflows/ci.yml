@@ -90,8 +90,10 @@ jobs:
 
       - name: Push the preview image
         env:
-          TAG: pr-${{ github.event.pull_request.head.sha }}
+          TAG: pr-${{ github.event.number }}-${{ github.event.pull_request.head.sha }}
         run: |
+          # Reposer le label relance la CI sur un commit déjà publié.
+          if docker pull --quiet "$IMAGE:$TAG" 2> /dev/null; then exit 0; fi
           docker load -i image.tar
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:$TAG"
           docker push --quiet "$IMAGE:$TAG"
