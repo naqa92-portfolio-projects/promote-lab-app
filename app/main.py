@@ -45,12 +45,12 @@ def hue(version):
 
 def read_notes(url):
     with psycopg.connect(url, connect_timeout=2) as connection:
-        return [text for (text,) in connection.execute("SELECT text FROM notes ORDER BY id")]
+        return connection.execute("SELECT text, author FROM notes ORDER BY id").fetchall()
 
 
 def render(info, notes):
     values = {key: html.escape(value) for key, value in info.items()}
-    items = "".join(f"<li>{html.escape(note)}</li>" for note in notes)
+    items = "".join(f"<li>{html.escape(text)} ({html.escape(author)})</li>" for text, author in notes)
     return PAGE.format(**values | {"digest": values["digest"][:19]}, hue=hue(info["version"]), notes=items)
 
 

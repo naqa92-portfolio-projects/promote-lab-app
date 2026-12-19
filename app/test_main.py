@@ -44,7 +44,7 @@ class RespondTest(unittest.TestCase):
 
         _, _, body = respond("/", PROD)
 
-        self.assertIn("<ul><li>première</li><li>deuxième</li></ul>", body)
+        self.assertIn("<ul><li>première (anonyme)</li><li>deuxième (anonyme)</li></ul>", body)
 
     def test_unreadable_database_fails_pages_but_not_version_nor_health(self):
         cut_off = PROD | {"DATABASE_URL": "postgres://app:app@localhost:1/app"}
