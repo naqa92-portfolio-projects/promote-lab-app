@@ -1,0 +1,31 @@
+version: '3'
+
+vars:
+  IMAGE: ghcr.io/naqa92-portfolio-projects/promote-lab-app
+  TAG: '{{.TAG | default "dev"}}'
+  VERSION: '{{.VERSION | default "dev"}}'
+
+tasks:
+  test:
+    desc: Tests unitaires
+    dir: app
+    cmds:
+      - python3 -m unittest -v
+
+  image:
+    desc: Construit l'image et la scanne
+    cmds:
+      - docker build --quiet --build-arg VERSION={{.VERSION}} --label org.opencontainers.image.source=https://github.com/naqa92-portfolio-projects/promote-lab-app --label org.opencontainers.image.revision="$(git rev-parse HEAD)" --tag {{.IMAGE}}:{{.TAG}} app
+      - task: scan
+
+  scan:
+    desc: Grype ; échoue sur une CVE haute ou critique qui a un correctif (REF=<image> pour une autre image)
+    vars:
+      REF: '{{.REF | default (printf "docker:%s:%s" .IMAGE .TAG)}}'
+    cmds:
+      - grype {{.REF}} --quiet --only-fixed --fail-on high
+
+  run:
+    desc: Application sur http://localhost:8080
+    cmds:
+      - docker run --rm -p 127.0.0.1:8080:8080 {{.IMAGE}}:{{.TAG}}
