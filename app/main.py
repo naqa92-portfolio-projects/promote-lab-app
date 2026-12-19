@@ -15,7 +15,7 @@ PAGE = """<!doctype html>
 <style>
   body {{ margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center;
          font-family: system-ui, sans-serif; color: #fff; background: hsl({hue} 55% 32%); }}
-  h1 {{ font-size: 6rem; margin: 0; }}
+  h1 {{ font-size: 7rem; margin: 0; }}
   p {{ font-size: 1.5rem; margin: .5rem; }}
   code {{ font-size: 1.1rem; opacity: .85; }}
 </style>
