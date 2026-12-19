@@ -7,13 +7,27 @@ vars:
 
 tasks:
   test:
-    desc: Tests unitaires
-    dir: app
+    desc: Tests dans l'image de l'application, sur un PostgreSQL neuf et migré
     cmds:
-      - python3 -m unittest -v
+      - defer: docker compose -p promote-lab-app-test down --volumes
+      - docker compose -p promote-lab-app-test run --rm --build app python -m unittest -v
+
+  compat:
+    desc: Lance l'image de la prod sur les migrations de ce commit ; échoue si elles la cassent
+    vars:
+      DIGEST:
+        sh: curl -fsS https://raw.githubusercontent.com/naqa92-portfolio-projects/promote-lab/main/releases/prod.yaml | sed -n 's/^digest. //p'
+    cmds:
+      - defer: docker compose -p promote-lab-app-compat down --volumes
+      - APP_IMAGE={{.IMAGE}}@{{.DIGEST}} docker compose -p promote-lab-app-compat -f compose.yaml -f compose.compat.yaml up --quiet-pull --wait app
+
+  hash:
+    desc: Met à jour la somme de contrôle des migrations, après en avoir ajouté une
+    cmds:
+      - docker compose run --rm --no-deps --user "$(id -u)" --volume ./migrations/sql:/edit migrate migrate hash --dir file:///edit
 
   dev:
-    desc: Application sur http://localhost:8080, qui suit le code et le Dockerfile
+    desc: Application et PostgreSQL sur http://localhost:8080 ; suit le code et le Dockerfile
     cmds:
       - docker compose up --build --watch
 
@@ -29,8 +43,3 @@ tasks:
       REF: '{{.REF | default (printf "docker:%s:%s" .IMAGE .TAG)}}'
     cmds:
       - grype {{.REF}} --quiet --only-fixed --fail-on high
-
-  run:
-    desc: Application sur http://localhost:8080
-    cmds:
-      - docker run --rm -p 127.0.0.1:8080:8080 {{.IMAGE}}:{{.TAG}}

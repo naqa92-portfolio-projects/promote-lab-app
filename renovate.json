@@ -82,5 +82,10 @@
       ],
       "enabled": false
     }
-  ]
+  ],
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^migrations/templates/.+\\.yaml$/"
+    ]
+  }
 }

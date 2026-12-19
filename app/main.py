@@ -1,4 +1,4 @@
-"""Page qui dit quelle image tourne, et dans quel environnement."""
+"""Page qui dit quelle image tourne, dans quel environnement, et affiche les notes de sa base."""
 
 import hashlib
 import html
@@ -6,6 +6,8 @@ import json
 import os
 import random
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import psycopg
 
 PAGE = """<!doctype html>
 <html lang="fr">
@@ -18,10 +20,12 @@ PAGE = """<!doctype html>
   h1 {{ font-size: 6rem; margin: 0; }}
   p {{ font-size: 1.5rem; margin: .5rem; }}
   code {{ font-size: 1.1rem; opacity: .85; }}
+  ul {{ list-style: none; padding: 0; font-size: 1.2rem; }}
 </style>
 <p>{environment}</p>
 <h1>{version}</h1>
 <code>{digest}</code>
+<ul>{notes}</ul>
 </html>
 """
 
@@ -39,9 +43,15 @@ def hue(version):
     return int(hashlib.sha256(version.encode()).hexdigest(), 16) % 360
 
 
-def render(info):
+def read_notes(url):
+    with psycopg.connect(url, connect_timeout=2) as connection:
+        return [text for (text,) in connection.execute("SELECT text FROM notes ORDER BY id")]
+
+
+def render(info, notes):
     values = {key: html.escape(value) for key, value in info.items()}
-    return PAGE.format(**values | {"digest": values["digest"][:19]}, hue=hue(info["version"]))
+    items = "".join(f"<li>{html.escape(note)}</li>" for note in notes)
+    return PAGE.format(**values | {"digest": values["digest"][:19]}, hue=hue(info["version"]), notes=items)
 
 
 def respond(path, env, draw=random.random):
@@ -55,7 +65,12 @@ def respond(path, env, draw=random.random):
     info = describe(env)
     if path == "/version":
         return 200, "application/json", json.dumps(info)
-    return 200, "text/html; charset=utf-8", render(info)
+    try:
+        notes = read_notes(env["DATABASE_URL"])
+    except psycopg.Error as error:
+        print(f"base illisible : {error}", flush=True)
+        return 503, "text/plain", "base illisible"
+    return 200, "text/html; charset=utf-8", render(info, notes)
 
 
 class Handler(BaseHTTPRequestHandler):
