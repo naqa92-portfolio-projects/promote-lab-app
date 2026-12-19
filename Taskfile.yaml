@@ -12,6 +12,11 @@ tasks:
     cmds:
       - python3 -m unittest -v
 
+  dev:
+    desc: Application sur http://localhost:8080, qui suit le code et le Dockerfile
+    cmds:
+      - docker compose up --build --watch
+
   image:
     desc: Construit l'image et la scanne
     cmds:

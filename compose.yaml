@@ -1,0 +1,13 @@
+services:
+  app:
+    build: app
+    init: true # sans lui, Python ignore la demande d'arrêt et chaque redémarrage attend
+    ports: ["127.0.0.1:8080:8080"]
+    # Le dossier, pas le fichier : beaucoup d'éditeurs remplacent un fichier au lieu de l'écrire.
+    volumes: ["./app:/app:ro"]
+    develop:
+      watch:
+        - path: app/main.py
+          action: restart
+        - path: app/Dockerfile
+          action: rebuild
