@@ -28,7 +28,20 @@ env:
   PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'preview') && github.event.pull_request.head.repo.full_name == github.repository }}
 
 jobs:
+  secrets-scan:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/secrets-scan.yml
+
+  lint-python:
+    permissions:
+      contents: read
+    uses: $/.github/workflows/lint-python.yml
+    with:
+      working-directory: app
+
   image:
+    needs: [secrets-scan, lint-python]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -44,9 +57,8 @@ jobs:
           devbox-version: 0.23.0
           enable-cache: true
 
-      - name: Secrets, workflows, tests
+      - name: Workflows, tests
         run: |
-          devbox run -q -- gitleaks git --no-banner --redact
           devbox run -q -- zizmor --offline .
           devbox run -q -- task test
 
