@@ -94,13 +94,17 @@ jobs:
       - name: Push the preview image
         env:
           # Un package à part : le nettoyage des previews ne touche jamais une image promue.
-          PREVIEW_IMAGE: ${{ env.IMAGE }}-preview:pr-${{ github.event.number }}-${{ github.event.pull_request.head.sha }}
+          PREVIEW_IMAGE: ${{ env.IMAGE }}-preview
+          TAG: pr-${{ github.event.number }}-${{ github.event.pull_request.head.sha }}
         run: |
           # Reposer le label relance la CI sur un commit déjà publié.
-          if docker pull --quiet "$PREVIEW_IMAGE" 2> /dev/null; then exit 0; fi
+          if docker pull --quiet "$PREVIEW_IMAGE:$TAG" 2> /dev/null; then exit 0; fi
           docker load -i image.tar
-          docker tag "$IMAGE:$GITHUB_SHA" "$PREVIEW_IMAGE"
-          docker push --quiet "$PREVIEW_IMAGE"
+          # latest : GitHub refuse de supprimer la dernière image d'un package, il doit en rester une.
+          for tag in "$TAG" latest; do
+            docker tag "$IMAGE:$GITHUB_SHA" "$PREVIEW_IMAGE:$tag"
+            docker push --quiet "$PREVIEW_IMAGE:$tag"
+          done
 
   # Seul ce job peut signer et déployer. Il pousse l'image scannée, sans la reconstruire.
   publish:
