@@ -7,7 +7,12 @@ import psycopg
 from main import hue, respond
 
 DATABASE_URL = os.environ["DATABASE_URL"]
-PROD = {"ENVIRONMENT": "prod", "VERSION": "v12", "IMAGE_DIGEST": "sha256:0123456789abcdef0123", "DATABASE_URL": DATABASE_URL}
+PROD = {
+    "ENVIRONMENT": "prod",
+    "VERSION": "v12",
+    "IMAGE_DIGEST": "sha256:0123456789abcdef0123",
+    "DATABASE_URL": DATABASE_URL,
+}
 
 
 def write_notes(*texts):
@@ -22,7 +27,9 @@ class RespondTest(unittest.TestCase):
         status, _, body = respond("/version", PROD)
 
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body), {"environment": "prod", "version": "v12", "digest": "sha256:0123456789abcdef0123"})
+        self.assertEqual(
+            json.loads(body), {"environment": "prod", "version": "v12", "digest": "sha256:0123456789abcdef0123"}
+        )
 
     def test_page_shows_environment_version_and_short_digest(self):
         status, _, body = respond("/", PROD)
