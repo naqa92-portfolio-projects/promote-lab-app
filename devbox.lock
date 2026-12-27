@@ -232,53 +232,6 @@
         }
       }
     },
-    "python3@3.14": {
-      "last_modified": "2026-12-17T07:46:21Z",
-      "plugin_version": "0.0.5",
-      "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#python3",
-      "source": "devbox-search",
-      "version": "3.14.10",
-      "systems": {
-        "aarch64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/93zqvq2rhmqvls0v90k6h96p29mrjcl6-python3-3.14.10",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/93zqvq2rhmqvls0v90k6h96p29mrjcl6-python3-3.14.10"
-        },
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/dq4mi544md92pk74hiz99incqpsi53vr-python3-3.14.10",
-              "default": true
-            },
-            {
-              "name": "debug",
-              "path": "/nix/store/i03yqc3s40fhp5iriz1jaghsr0kvpdli-python3-3.14.10-debug"
-            }
-          ],
-          "store_path": "/nix/store/dq4mi544md92pk74hiz99incqpsi53vr-python3-3.14.10"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/phzh0ymkfypfmmcgcdmj6rhd73iypiax-python3-3.14.10",
-              "default": true
-            },
-            {
-              "name": "debug",
-              "path": "/nix/store/rjfd5dbdqzaj4rxx09dasqxxv4gq1n5z-python3-3.14.10-debug"
-            }
-          ],
-          "store_path": "/nix/store/phzh0ymkfypfmmcgcdmj6rhd73iypiax-python3-3.14.10"
-        }
-      }
-    },
     "uv@0.13.13": {
       "last_modified": "2026-12-17T07:46:21Z",
       "resolved": "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#uv",
