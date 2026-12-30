@@ -7,7 +7,10 @@
     "cosign@3.1.6",
     "gitleaks@8.30.1",
     "zizmor@1.30.1",
-    "uv@0.13.13"
+    "uv@0.13.13",
+    "kind@0.33.0",
+    "kubectl@1.37.2",
+    "tilt@0.37.7"
   ],
   "shell": {
     "init_hook": [

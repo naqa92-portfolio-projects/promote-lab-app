@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: promote-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: promote-dev}
+  template:
+    metadata:
+      labels: {app: promote-dev}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: promote-dev
+          env:
+            - name: DATABASE_URL
+              value: postgresql://app@127.0.0.1/app
+          command: [sh, -ec]
+          args:
+            - |
+              cp main.py /tmp/main.py
+              trap 'kill -TERM "$!" 2>/dev/null || true; exit 0' TERM
+              while true; do
+                python /tmp/main.py &
+                echo $! > /tmp/web.pid
+                wait "$!" || [ "$?" = 143 ]
+              done
+          readinessProbe:
+            httpGet: {path: /, port: 8080}
+            periodSeconds: 2
+        - name: db
+          image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+          args: ["-c", "listen_addresses=127.0.0.1"]
+          env:
+            - name: POSTGRES_USER
+              value: app
+            # Seul le web du même pod joint cette base jetable sur la boucle locale.
+            - name: POSTGRES_HOST_AUTH_METHOD
+              value: trust
+          volumeMounts:
+            - {name: schema, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: schema
+          configMap: {name: schema}
